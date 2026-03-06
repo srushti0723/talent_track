@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- ═══ HERO SECTION ═══ -->
+<section class="hero-section bg-primary text-white py-5">
+  <div class="container py-4">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <span class="badge bg-light text-primary fw-semibold mb-3 px-3 py-2">
+          #1 Job Portal for Students & Freshers
+        </span>
+        <h1 class="display-4 fw-bold mb-3">
+          Find Your Dream Job with <span class="text-warning">Talent Track</span>
+        </h1>
+        <p class="lead mb-4 opacity-90">
+          Connect with top employers, apply to hundreds of jobs, and take the next step in your career journey.
+        </p>
+
+        <!-- Search Bar -->
+        <form action="{{ url_for('jobs.list_jobs') }}" method="GET" class="hero-search-form">
+          <div class="input-group input-group-lg shadow">
+            <span class="input-group-text bg-white border-0">
+              <i class="bi bi-search text-primary"></i>
+            </span>
+            <input type="text" name="q" class="form-control border-0"
+                   placeholder="Job title, keyword or category..."
+                   id="heroSearch" autocomplete="off" />
+            <button class="btn btn-warning fw-semibold px-4" type="submit">Search Jobs</button>
+          </div>
+          <!-- Live search suggestions -->
+          <div id="searchSuggestions" class="search-suggestions-box"></div>
+        </form>
+
+        <p class="small mt-3 opacity-75">
+          Popular: <a href="{{ url_for('jobs.list_jobs', q='python') }}" class="text-warning text-decoration-none">Python</a>,
+          <a href="{{ url_for('jobs.list_jobs', q='web developer') }}" class="text-warning text-decoration-none">Web Developer</a>,
+          <a href="{{ url_for('jobs.list_jobs', job_type='Remote') }}" class="text-warning text-decoration-none">Remote</a>
+        </p>
+      </div>
+      <div class="col-lg-5 d-flex justify-content-end">
+      <img src="{{ url_for('static', filename='Image/1.png') }}"
+          alt="Job Image"
+          class="img-fluid rounded-4 shadow-lg zoom-img"
+            style="width:600px;">
+      </div>
+      </div>
+    </div>
+</section>
+
+<!-- ═══ STATS STRIP ═══ -->
+<section class="bg-white border-bottom py-3">
+  <div class="container">
+    <div class="row text-center g-3">
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="fs-3 fw-bold text-primary">500+</div>
+          <div class="text-muted small">Jobs Listed</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="fs-3 fw-bold text-success">200+</div>
+          <div class="text-muted small">Companies</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="fs-3 fw-bold text-warning">10k+</div>
+          <div class="text-muted small">Job Seekers</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="fs-3 fw-bold text-danger">95%</div>
+          <div class="text-muted small">Success Rate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURED JOBS ═══ -->
+<section class="py-5 bg-light">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Featured Jobs</h2>
+        <p class="text-muted mb-0">Hand-picked opportunities for you</p>
+      </div>
+      <a href="{{ url_for('jobs.list_jobs') }}" class="btn btn-outline-primary">
+        View All <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    {% if featured_jobs %}
+      <div class="row g-4">
+        {% for job in featured_jobs %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card job-card h-100 border-0 shadow-sm">
+            <div class="card-body">
+              <!-- Job Type Badge -->
+              <span class="badge badge-job-type mb-2">{{ job.job_type }}</span>
+
+              <h5 class="card-title fw-bold mb-1">{{ job.title }}</h5>
+
+              <!-- Employer company name -->
+              <p class="text-muted small mb-2">
+                <i class="bi bi-building me-1"></i>
+                {% if job.employer.employer_profile %}
+                  {{ job.employer.employer_profile.company_name or job.employer.name }}
+                {% else %}
+                  {{ job.employer.name }}
+                {% endif %}
+              </p>
+
+              <p class="text-muted small mb-2">
+                <i class="bi bi-geo-alt me-1"></i>{{ job.location or 'Location not specified' }}
+              </p>
+
+              {% if job.salary_min and job.salary_max %}
+              <p class="text-success small fw-semibold mb-2">
+                <i class="bi bi-cash me-1"></i>
+                ${{ '{:,}'.format(job.salary_min) }} – ${{ '{:,}'.format(job.salary_max) }} / year
+              </p>
+              {% endif %}
+
+              <p class="card-text text-muted small">
+                {{ job.description[:100] }}{% if job.description|length > 100 %}...{% endif %}
+              </p>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+              <a href="{{ url_for('jobs.job_detail', job_id=job.id) }}" class="btn btn-primary btn-sm w-100">
+                View Details
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-briefcase display-1 text-muted"></i>
+        <p class="text-muted mt-3">No jobs available yet. Check back soon!</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section class="py-5 bg-white">
+  <div class="container">
+    <h2 class="fw-bold text-center mb-2">How It Works</h2>
+    <p class="text-center text-muted mb-5">Get started in 3 simple steps</p>
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="step-card p-4 rounded-4 border">
+          <div class="step-icon bg-primary-light rounded-circle mx-auto mb-3">
+            <i class="bi bi-person-plus-fill fs-2 text-primary"></i>
+          </div>
+          <h5 class="fw-bold">1. Create Account</h5>
+          <p class="text-muted small">Register as a Job Seeker or Employer in under 2 minutes.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="step-card p-4 rounded-4 border">
+          <div class="step-icon bg-success-light rounded-circle mx-auto mb-3">
+            <i class="bi bi-search fs-2 text-success"></i>
+          </div>
+          <h5 class="fw-bold">2. Find Your Job</h5>
+          <p class="text-muted small">Browse and filter jobs by location, salary, and type.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="step-card p-4 rounded-4 border">
+          <div class="step-icon bg-warning-light rounded-circle mx-auto mb-3">
+            <i class="bi bi-send-fill fs-2 text-warning"></i>
+          </div>
+          <h5 class="fw-bold">3. Apply & Get Hired</h5>
+          <p class="text-muted small">Submit your application and track its status in real time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA SECTION ═══ -->
+<section class="py-5 bg-primary text-white text-center">
+  <div class="container">
+    <h2 class="fw-bold mb-3">Ready to Find Your Next Opportunity?</h2>
+    <p class="lead mb-4 opacity-90">Join thousands of professionals already using Talent Track.</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{{ url_for('auth.register') }}" class="btn btn-warning btn-lg fw-semibold px-5">
+        Get Started Free
+      </a>
+      <a href="{{ url_for('jobs.list_jobs') }}" class="btn btn-outline-light btn-lg px-5">
+        Browse Jobs
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Live search suggestions on homepage hero
+  const heroInput = document.getElementById('heroSearch');
+  const suggestionsBox = document.getElementById('searchSuggestions');
+
+  if (heroInput) {
+    heroInput.addEventListener('input', function () {
+      const q = this.value.trim();
+      if (q.length < 2) { suggestionsBox.innerHTML = ''; suggestionsBox.style.display = 'none'; return; }
+
+      fetch(`/jobs/search-ajax?q=${encodeURIComponent(q)}`)
+        .then(r => r.json())
+        .then(data => {
+          if (!data.length) { suggestionsBox.style.display = 'none'; return; }
+          suggestionsBox.innerHTML = data.map(j =>
+            `<a href="/jobs/${j.id}" class="suggestion-item">
+               <strong>${j.title}</strong>
+               <span class="text-muted small ms-2">${j.location || ''} · ${j.job_type || ''}</span>
+             </a>`
+          ).join('');
+          suggestionsBox.style.display = 'block';
+        });
+    });
+
+    document.addEventListener('click', e => {
+      if (!heroInput.contains(e.target)) { suggestionsBox.style.display = 'none'; }
+    });
+  }
+</script>
+{% endblock %}

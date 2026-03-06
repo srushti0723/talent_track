@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Company Profile{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-building me-2"></i>Company Profile</h5>
+        </div>
+        <div class="card-body p-4">
+          <form method="POST" action="{{ url_for('employer.profile') }}">
+            <div class="row g-3">
+              <div class="col-md-12">
+                <label class="form-label fw-semibold small">Company Name</label>
+                <input type="text" name="company_name" class="form-control"
+                       value="{{ profile.company_name or '' }}" placeholder="Your Company Name" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small">Industry</label>
+                <input type="text" name="industry" class="form-control"
+                       value="{{ profile.industry or '' }}" placeholder="e.g. Information Technology" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small">Company Size</label>
+                <select name="company_size" class="form-select">
+                  <option value="">Select size</option>
+                  {% for size in ['1–10', '11–50', '51–200', '201–500', '500+'] %}
+                    <option value="{{ size }}" {% if profile.company_size == size %}selected{% endif %}>
+                      {{ size }} employees
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small">Location</label>
+                <input type="text" name="location" class="form-control"
+                       value="{{ profile.location or '' }}" placeholder="City, Country" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small">Website URL</label>
+                <input type="url" name="website" class="form-control"
+                       value="{{ profile.website or '' }}" placeholder="https://yourcompany.com" />
+              </div>
+              <div class="col-md-12">
+                <label class="form-label fw-semibold small">About the Company</label>
+                <textarea name="company_description" class="form-control" rows="4"
+                          placeholder="Describe your company, culture, and what makes it a great place to work...">{{ profile.company_description or '' }}</textarea>
+              </div>
+            </div>
+            <div class="mt-4">
+              <button type="submit" class="btn btn-primary px-5 fw-semibold">
+                <i class="bi bi-save me-2"></i>Save Profile
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

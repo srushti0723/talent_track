@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Seeker Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Page Header -->
+  <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold mb-1">Welcome, {{ current_user.name }}!</h2>
+      <p class="text-muted mb-0">Track your job applications from here.</p>
+    </div>
+    <a href="{{ url_for('seeker.browse_jobs') }}" class="btn btn-primary">
+      <i class="bi bi-search me-2"></i>Browse Jobs
+    </a>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center py-3">
+        <div class="fs-2 fw-bold text-primary">{{ stats.total }}</div>
+        <div class="text-muted small">Total Applied</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center py-3">
+        <div class="fs-2 fw-bold text-warning">{{ stats.pending }}</div>
+        <div class="text-muted small">Pending</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center py-3">
+        <div class="fs-2 fw-bold text-success">{{ stats.shortlisted }}</div>
+        <div class="text-muted small">Shortlisted</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center py-3">
+        <div class="fs-2 fw-bold text-danger">{{ stats.rejected }}</div>
+        <div class="text-muted small">Rejected</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+      <a href="{{ url_for('seeker.profile') }}" class="card border-0 shadow-sm text-decoration-none p-3 d-flex flex-row align-items-center gap-3">
+        <div class="quick-icon bg-primary-subtle rounded-3 p-2">
+          <i class="bi bi-person-fill fs-4 text-primary"></i>
+        </div>
+        <div>
+          <div class="fw-semibold small">My Profile</div>
+          <div class="text-muted" style="font-size:0.75rem;">Update your info</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <a href="{{ url_for('seeker.browse_jobs') }}" class="card border-0 shadow-sm text-decoration-none p-3 d-flex flex-row align-items-center gap-3">
+        <div class="quick-icon bg-success-subtle rounded-3 p-2">
+          <i class="bi bi-briefcase-fill fs-4 text-success"></i>
+        </div>
+        <div>
+          <div class="fw-semibold small">Browse Jobs</div>
+          <div class="text-muted" style="font-size:0.75rem;">Find opportunities</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <a href="{{ url_for('seeker.applications') }}" class="card border-0 shadow-sm text-decoration-none p-3 d-flex flex-row align-items-center gap-3">
+        <div class="quick-icon bg-warning-subtle rounded-3 p-2">
+          <i class="bi bi-file-text-fill fs-4 text-warning"></i>
+        </div>
+        <div>
+          <div class="fw-semibold small">Applications</div>
+          <div class="text-muted" style="font-size:0.75rem;">Track status</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <a href="{{ url_for('membership.index') }}" class="card border-0 shadow-sm text-decoration-none p-3 d-flex flex-row align-items-center gap-3">
+        <div class="quick-icon bg-danger-subtle rounded-3 p-2">
+          <i class="bi bi-gem fs-4 text-danger"></i>
+        </div>
+        <div>
+          <div class="fw-semibold small">Membership</div>
+          <div class="text-muted" style="font-size:0.75rem;">Upgrade to Premium</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Recent Applications Table -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+      <h5 class="fw-bold mb-0">Recent Applications</h5>
+      <a href="{{ url_for('seeker.applications') }}" class="btn btn-outline-primary btn-sm">View All</a>
+    </div>
+    <div class="card-body p-0">
+      {% if applications %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">Job Title</th>
+                <th>Company</th>
+                <th>Applied On</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for app in applications[:5] %}
+              <tr>
+                <td class="ps-4 fw-semibold">
+                  <a href="{{ url_for('jobs.job_detail', job_id=app.job.id) }}" class="text-decoration-none">
+                    {{ app.job.title }}
+                  </a>
+                </td>
+                <td class="text-muted small">
+                  {% if app.job.employer.employer_profile %}
+                    {{ app.job.employer.employer_profile.company_name or app.job.employer.name }}
+                  {% else %}
+                    {{ app.job.employer.name }}
+                  {% endif %}
+                </td>
+                <td class="text-muted small">{{ app.applied_at.strftime('%d %b %Y') }}</td>
+                <td>
+                  {% if app.status == 'pending' %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                  {% elif app.status == 'shortlisted' %}
+                    <span class="badge bg-success">Shortlisted</span>
+                  {% elif app.status == 'rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="text-center py-5">
+          <i class="bi bi-file-earmark-x display-3 text-muted"></i>
+          <p class="text-muted mt-3">You haven't applied to any jobs yet.</p>
+          <a href="{{ url_for('seeker.browse_jobs') }}" class="btn btn-primary">Browse Jobs Now</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

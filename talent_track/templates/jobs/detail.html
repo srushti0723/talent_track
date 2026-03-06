@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <span class="badge badge-job-type mb-2">{{ job.job_type }}</span>
+          <h2 class="fw-bold mb-2">{{ job.title }}</h2>
+          <p class="text-muted mb-3">
+            <i class="bi bi-building me-1"></i>
+            {% if job.employer.employer_profile %}{{ job.employer.employer_profile.company_name }}{% else %}{{ job.employer.name }}{% endif %}
+            &bull; <i class="bi bi-geo-alt ms-2 me-1"></i>{{ job.location or 'N/A' }}
+          </p>
+          {% if job.salary_min %}
+            <p class="text-success fw-semibold mb-3">
+              <i class="bi bi-cash me-1"></i>
+              ${{ '{:,}'.format(job.salary_min) }} – ${{ '{:,}'.format(job.salary_max) }} / year
+            </p>
+          {% endif %}
+          <hr>
+          <h5 class="fw-bold">Job Description</h5>
+          <p class="text-muted">{{ job.description }}</p>
+          {% if job.requirements %}
+            <h5 class="fw-bold mt-4">Requirements</h5>
+            <p class="text-muted">{{ job.requirements }}</p>
+          {% endif %}
+          <div class="mt-4">
+            {% if current_user.is_authenticated and current_user.role == 'seeker' %}
+              <a href="{{ url_for('seeker.apply', job_id=job.id) }}" class="btn btn-primary px-5">Apply Now</a>
+            {% else %}
+              <a href="{{ url_for('auth.login') }}" class="btn btn-primary px-5">
+                Login to Apply
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm p-4">
+        <h6 class="fw-bold mb-3">Job Summary</h6>
+        <ul class="list-unstyled small">
+          <li class="mb-2"><i class="bi bi-calendar3 me-2 text-muted"></i>Posted: {{ job.created_at.strftime('%d %b %Y') }}</li>
+          <li class="mb-2"><i class="bi bi-clock me-2 text-muted"></i>{{ job.job_type }}</li>
+          <li class="mb-2"><i class="bi bi-geo-alt me-2 text-muted"></i>{{ job.location or 'N/A' }}</li>
+          <li class="mb-2"><i class="bi bi-tag me-2 text-muted"></i>{{ job.category or 'General' }}</li>
+        </ul>
+        {% if not current_user.is_authenticated %}
+          <hr>
+          <p class="small text-muted mb-2">Create a free account to apply!</p>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary btn-sm w-100">
+            Sign Up Free
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

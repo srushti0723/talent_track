@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 text-center">
+      <h1 class="fw-bold mb-3">About Talent Track</h1>
+      <p class="lead text-muted mb-4">
+        Talent Track is a college project job portal built with Flask, Bootstrap, and SQLite.
+        It demonstrates a full-stack web application with role-based authentication, CRUD operations,
+        and a modular blueprint structure.
+      </p>
+      <div class="row g-4 text-start mt-2">
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm p-4 h-100">
+            <h5 class="fw-bold text-primary"><i class="bi bi-code-slash me-2"></i>Tech Stack</h5>
+            <ul class="list-unstyled text-muted small mt-2 mb-0">
+              <li><i class="bi bi-check2 text-success me-2"></i>Python Flask (Backend)</li>
+              <li><i class="bi bi-check2 text-success me-2"></i>SQLite + SQLAlchemy (Database)</li>
+              <li><i class="bi bi-check2 text-success me-2"></i>Bootstrap 5 (Frontend)</li>
+              <li><i class="bi bi-check2 text-success me-2"></i>Flask-Login (Auth)</li>
+              <li><i class="bi bi-check2 text-success me-2"></i>Werkzeug (Password Hashing)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm p-4 h-100">
+            <h5 class="fw-bold text-primary"><i class="bi bi-people me-2"></i>Demo Accounts</h5>
+            <ul class="list-unstyled text-muted small mt-2 mb-0">
+              <li><strong>Admin:</strong> admin@talenttrack.com / admin123</li>
+              <li><strong>Employer:</strong> employer@demo.com / employer123</li>
+              <li><strong>Seeker:</strong> seeker@demo.com / seeker123</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

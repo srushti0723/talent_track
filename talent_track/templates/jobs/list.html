@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Browse Jobs{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="fw-bold mb-4">All Jobs</h2>
+
+  <!-- Search & Filter Panel -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+      <form method="GET" action="{{ url_for('jobs.list_jobs') }}" class="row g-2">
+        <div class="col-md-3">
+          <input type="text" name="q" class="form-control" placeholder="Search jobs..."
+                 value="{{ query }}" />
+        </div>
+        <div class="col-md-2">
+          <input type="text" name="location" class="form-control" placeholder="Location"
+                 value="{{ location }}" />
+        </div>
+        <div class="col-md-2">
+          <select name="job_type" class="form-select">
+            <option value="">All Types</option>
+            {% for t in job_types %}
+              <option value="{{ t }}" {% if job_type == t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select name="category" class="form-select">
+            <option value="">All Categories</option>
+            {% for c in categories %}
+              <option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-1">
+          <input type="number" name="salary_min" class="form-control" placeholder="Min $"
+                 value="{{ salary_min }}" min="0" />
+        </div>
+        <div class="col-md-1">
+          <input type="number" name="salary_max" class="form-control" placeholder="Max $"
+                 value="{{ salary_max }}" min="0" />
+        </div>
+        <div class="col-md-1">
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-search"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <p class="text-muted mb-3"><strong>{{ jobs|length }}</strong> job(s) found</p>
+
+  {% if jobs %}
+    <div class="row g-3">
+      {% for job in jobs %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card job-card h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <span class="badge badge-job-type mb-2">{{ job.job_type }}</span>
+            <h6 class="fw-bold mb-1">{{ job.title }}</h6>
+            <p class="text-muted small mb-1">
+              <i class="bi bi-building me-1"></i>
+              {% if job.employer.employer_profile %}{{ job.employer.employer_profile.company_name or job.employer.name }}
+              {% else %}{{ job.employer.name }}{% endif %}
+            </p>
+            <p class="text-muted small mb-2">
+              <i class="bi bi-geo-alt me-1"></i>{{ job.location or 'N/A' }}
+            </p>
+            {% if job.salary_min %}
+              <p class="text-success small fw-semibold mb-2">
+                <i class="bi bi-cash me-1"></i>
+                ${{ '{:,}'.format(job.salary_min) }} – ${{ '{:,}'.format(job.salary_max) }}
+              </p>
+            {% endif %}
+            <p class="text-muted small">{{ job.description[:80] }}...</p>
+          </div>
+          <div class="card-footer bg-transparent border-0">
+            <a href="{{ url_for('jobs.job_detail', job_id=job.id) }}"
+               class="btn btn-outline-primary btn-sm w-100">View Details</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5">
+      <i class="bi bi-search display-3 text-muted"></i>
+      <p class="text-muted mt-3">No jobs match your search. Try adjusting your filters.</p>
+      <a href="{{ url_for('jobs.list_jobs') }}" class="btn btn-outline-primary">Clear Filters</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

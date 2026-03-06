@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Applicants – {{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('employer.dashboard') }}">Dashboard</a></li>
+      <li class="breadcrumb-item active">{{ job.title }} – Applicants</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold mb-1">Applicants for: {{ job.title }}</h2>
+      <p class="text-muted mb-0">{{ applications|length }} application(s)</p>
+    </div>
+    <span class="badge badge-job-type">{{ job.job_type }}</span>
+  </div>
+
+  {% if applications %}
+    <div class="row g-3">
+      {% for app in applications %}
+      <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <h6 class="fw-bold mb-0">{{ app.seeker.name }}</h6>
+                <p class="text-muted small mb-0">{{ app.seeker.email }}</p>
+              </div>
+              {% if app.status == 'pending' %}
+                <span class="badge bg-warning text-dark">Pending</span>
+              {% elif app.status == 'shortlisted' %}
+                <span class="badge bg-success">Shortlisted</span>
+              {% elif app.status == 'rejected' %}
+                <span class="badge bg-danger">Rejected</span>
+              {% endif %}
+            </div>
+
+            <!-- Seeker profile info -->
+            {% if app.seeker.seeker_profile %}
+              {% set sp = app.seeker.seeker_profile %}
+              {% if sp.headline %}
+                <p class="text-muted small mb-1"><i class="bi bi-person-badge me-1"></i>{{ sp.headline }}</p>
+              {% endif %}
+              {% if sp.location %}
+                <p class="text-muted small mb-1"><i class="bi bi-geo-alt me-1"></i>{{ sp.location }}</p>
+              {% endif %}
+              {% if sp.skills %}
+                <p class="text-muted small mb-2">
+                  <i class="bi bi-tools me-1"></i>{{ sp.skills[:60] }}{% if sp.skills|length > 60 %}...{% endif %}
+                </p>
+              {% endif %}
+              {% if sp.resume_file %}
+                <a href="{{ url_for('static', filename='uploads/resumes/' + sp.resume_file) }}"
+                   target="_blank" class="btn btn-sm btn-outline-secondary mb-2">
+                  <i class="bi bi-file-earmark-pdf me-1"></i>View Resume
+                </a>
+              {% endif %}
+            {% endif %}
+
+            {% if app.cover_letter %}
+              <div class="bg-light rounded p-2 mt-2 mb-3 small text-muted">
+                "{{ app.cover_letter[:120] }}{% if app.cover_letter|length > 120 %}...{% endif %}"
+              </div>
+            {% endif %}
+
+            <p class="text-muted small mb-2">
+              Applied: {{ app.applied_at.strftime('%d %b %Y') }}
+            </p>
+
+            <!-- Update Status Buttons -->
+            <div class="d-flex gap-2 flex-wrap mt-2">
+              <form method="POST" action="{{ url_for('employer.update_status', app_id=app.id) }}" class="d-inline">
+                <input type="hidden" name="status" value="shortlisted" />
+                <button class="btn btn-success btn-sm" {% if app.status == 'shortlisted' %}disabled{% endif %}>
+                  <i class="bi bi-check2 me-1"></i>Shortlist
+                </button>
+              </form>
+              <form method="POST" action="{{ url_for('employer.update_status', app_id=app.id) }}" class="d-inline">
+                <input type="hidden" name="status" value="rejected" />
+                <button class="btn btn-danger btn-sm" {% if app.status == 'rejected' %}disabled{% endif %}>
+                  <i class="bi bi-x me-1"></i>Reject
+                </button>
+              </form>
+              <form method="POST" action="{{ url_for('employer.update_status', app_id=app.id) }}" class="d-inline">
+                <input type="hidden" name="status" value="pending" />
+                <button class="btn btn-warning btn-sm text-dark" {% if app.status == 'pending' %}disabled{% endif %}>
+                  Reset
+                </button>
+              </form>
+              <a href="{{ url_for('employer.view_seeker_profile', seeker_id=app.seeker.id) }}"
+                 class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-person me-1"></i>Full Profile
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5">
+      <i class="bi bi-people display-3 text-muted"></i>
+      <p class="text-muted mt-3">No applicants yet for this job.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

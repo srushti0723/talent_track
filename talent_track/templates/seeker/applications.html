@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}My Applications{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="fw-bold mb-4">My Applications</h2>
+
+  <!-- Status Filter Tabs -->
+  <ul class="nav nav-pills mb-4 gap-2">
+    <li class="nav-item">
+      <a class="nav-link {% if not status_filter %}active{% endif %}"
+         href="{{ url_for('seeker.applications') }}">All</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if status_filter == 'pending' %}active{% endif %}"
+         href="{{ url_for('seeker.applications', status='pending') }}">Pending</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if status_filter == 'shortlisted' %}active{% endif %}"
+         href="{{ url_for('seeker.applications', status='shortlisted') }}">Shortlisted</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if status_filter == 'rejected' %}active{% endif %}"
+         href="{{ url_for('seeker.applications', status='rejected') }}">Rejected</a>
+    </li>
+  </ul>
+
+  {% if applications %}
+    <div class="row g-3">
+      {% for app in applications %}
+      <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h6 class="fw-bold mb-0">
+                <a href="{{ url_for('jobs.job_detail', job_id=app.job.id) }}" class="text-decoration-none">
+                  {{ app.job.title }}
+                </a>
+              </h6>
+              {% if app.status == 'pending' %}
+                <span class="badge bg-warning text-dark">Pending</span>
+              {% elif app.status == 'shortlisted' %}
+                <span class="badge bg-success">Shortlisted</span>
+              {% elif app.status == 'rejected' %}
+                <span class="badge bg-danger">Rejected</span>
+              {% endif %}
+            </div>
+            <p class="text-muted small mb-2">
+              <i class="bi bi-building me-1"></i>
+              {% if app.job.employer.employer_profile %}{{ app.job.employer.employer_profile.company_name }}
+              {% else %}{{ app.job.employer.name }}{% endif %}
+              &bull; <i class="bi bi-geo-alt ms-2 me-1"></i>{{ app.job.location or 'N/A' }}
+            </p>
+            <p class="text-muted small mb-0">
+              <i class="bi bi-calendar3 me-1"></i>Applied: {{ app.applied_at.strftime('%d %b %Y') }}
+            </p>
+            {% if app.cover_letter %}
+              <p class="small mt-2 text-muted border-top pt-2">
+                "{{ app.cover_letter[:80] }}{% if app.cover_letter|length > 80 %}...{% endif %}"
+              </p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5">
+      <i class="bi bi-inbox display-3 text-muted"></i>
+      <p class="text-muted mt-3">No applications found.</p>
+      <a href="{{ url_for('seeker.browse_jobs') }}" class="btn btn-primary mt-2">Find Jobs</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
