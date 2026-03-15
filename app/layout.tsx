@@ -3,7 +3,6 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: 'Talent Track Job Portal',
-  description: 'Generated with BLACKBOX AI Builder',
 }
 
 export default function RootLayout({
